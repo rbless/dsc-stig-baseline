@@ -286,7 +286,7 @@ if (Test-Path $zippath) {
 ##### use .net ZipFile directly rather than Compress-Archive — avoids the 2gb size limit that Compress-Archive hits with large module sets #####
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory(
-    $stagingroot,   # zip from staging root so DSC\ is the top-level folder in the archive
+    $dscstage,      # zip from the DSC dir itself so archive contents sit at the archive root (no DSC\ wrapper). consumers must extract INTO C:\DSC\ -- azure automation does this already; manual users see updated readme step 3.
     $zippath,
     [System.IO.Compression.CompressionLevel]::Optimal,
     $false          # do not include the staging root directory name itself in the zip

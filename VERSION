@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.1",
+  "PackageVersion": "1.7.2",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -17,6 +17,12 @@
     "DefenderAVSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.2",
+      "Date": "2026-12-01",
+      "Author": "Ryan",
+      "Notes": "Fix package structure so azure automation extraction lands at C:\\DSC\\ cleanly. Build-Package.ps1 now zips from $dscstage instead of $stagingroot so the archive contents sit at the root with no DSC\\ wrapper folder. Automation workflows that extract into C:\\DSC\\ now land at C:\\DSC\\Bootstrap.ps1 etc. (previously this produced the nested C:\\DSC\\DSC\\ state that caused apply to bail with 'mof dir not found'). Bootstrap.ps1, Apply.ps1, and DriftTest.ps1 default -dscroot to $PSScriptRoot so the scripts work from whatever directory they live in -- resilient to future automation path changes and to a-automation workflows that extracted into C:\\DSC\\ from older builds. Readme step 3 updated: manual extract target is now INTO C:\\DSC\\ not to C:\\. Surfaced by oracle 19c install failures on 2026-11-30 where lmhosts was still Start=4 because the nested C:\\DSC\\DSC\\ layout prevented bootstrap from ever running (apply was invoked but failed, bootstrap step 1a for lmhosts never fired)."
+    },
     {
       "Version": "1.7.1",
       "Date": "2026-11-23",

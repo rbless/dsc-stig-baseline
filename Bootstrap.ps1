@@ -18,7 +18,9 @@
     and adding an entry to the $configmap table in this script.
 
 .PARAMETER dscroot
-    root path where the dsc zip was extracted. default: C:\DSC
+    root path where the dsc zip was extracted. defaults to $PSScriptRoot so
+    the script works from wherever it lives on disk -- typically C:\DSC but
+    not required to be. automation can still pass an explicit path if needed.
 
 .PARAMETER aggressivepua
     forwarded to DefenderAVSTIG. $true flips v-213426 (pua block) from
@@ -44,7 +46,7 @@
 
 [CmdletBinding()]
 param (
-    [string]$dscroot = 'C:\DSC',
+    [string]$dscroot = $PSScriptRoot,
 
     [bool]$aggressivepua = $false,
 

@@ -11,7 +11,9 @@
     run Bootstrap.ps1 first if mofs have not yet been compiled.
 
 .PARAMETER dscroot
-    root path where the dsc zip was extracted. default: C:\DSC
+    root path where the dsc zip was extracted. defaults to $PSScriptRoot so
+    the script works from wherever it lives on disk -- typically C:\DSC but
+    not required to be. automation can still pass an explicit path if needed.
 
 .PARAMETER force
     re-applies all resources even if already in desired state. default: $true
@@ -23,7 +25,7 @@
 
 [CmdletBinding()]
 param (
-    [string]$dscroot = 'C:\DSC',
+    [string]$dscroot = $PSScriptRoot,
     [bool]$force     = $true
 )
 

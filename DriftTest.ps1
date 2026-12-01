@@ -13,7 +13,9 @@
     suitable for use as a scheduled task or pipeline health check.
 
 .PARAMETER dscroot
-    root path where the dsc zip was extracted. default: C:\DSC
+    root path where the dsc zip was extracted. defaults to $PSScriptRoot so
+    the script works from wherever it lives on disk -- typically C:\DSC but
+    not required to be. automation can still pass an explicit path if needed.
 
 .PARAMETER autoremediate
     if $true, calls Apply.ps1 automatically when drift is detected. default: $false
@@ -25,7 +27,7 @@
 
 [CmdletBinding()]
 param (
-    [string]$dscroot     = 'C:\DSC',
+    [string]$dscroot     = $PSScriptRoot,
     [bool]$autoremediate = $false
 )
 

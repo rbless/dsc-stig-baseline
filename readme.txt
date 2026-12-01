@@ -45,9 +45,14 @@ step 2
 step 3
     - copy and extract the zip (if you have storage container in azure, az copy way faster)
       copy dsc-stig-fixed.zip to the target machine.
-      extract it to C:\
-      the zip extracts to a DSC\ folder - it will land at C:\DSC\.
-      do not extract into C:\DSC or you will get C:\DSC\DSC\.
+      extract it INTO C:\DSC\ (create the folder first if it does not exist).
+      the zip contents sit at the archive root, so files land directly at
+      C:\DSC\Bootstrap.ps1, C:\DSC\Configurations\, etc.
+      do NOT extract to C:\ or files splatter into the system root.
+      note: as of v1.7.2 the scripts default -dscroot to $PSScriptRoot, so if
+      you do end up with a non-standard layout (e.g. C:\DSC\DSC\ from an older
+      automation workflow), Bootstrap/Apply/DriftTest still work from wherever
+      they sit.
 
 step 4
     - run bootstrap (on the target vm, as administrator)
@@ -616,6 +621,25 @@ v1.7.0
       compiled on any supported windows server), and adds the DefenderAV
       entry to the configmap. invocation example:
         .\Bootstrap.ps1 -AsrMode Enforce -AggressivePua $true
+
+v1.7.2
+    - Build-Package.ps1 now zips from $dscstage instead of $stagingroot, so the
+      archive contents sit at the archive root with no DSC\ wrapper folder.
+      consumers that extract INTO C:\DSC\ (azure automation workflow, manual
+      per the updated step 3 above) land at C:\DSC\Bootstrap.ps1 etc. the old
+      nested C:\DSC\DSC\ state that broke apply.ps1 ('mof dir not found') is
+      gone.
+    - Bootstrap.ps1, Apply.ps1, DriftTest.ps1 now default -dscroot to
+      $PSScriptRoot. scripts work from whatever directory they live in --
+      resilient to future automation path changes and to old automation
+      workflows that produced the nested layout from pre-v1.7.2 zips.
+    - Readme step 3 updated: extract target is now INTO C:\DSC\ (not to C:\).
+      do not extract to C:\ or files splatter into the system root.
+    - Surfaced by oracle 19c install failures on 2026-11-30 where lmhosts was
+      still Start=4 because the nested C:\DSC\DSC\ layout prevented bootstrap
+      from ever running (apply was invoked, failed, bootstrap step 1a for
+      lmhosts never fired). jesse's v1.6.8 fix was never in effect on that
+      target even though the files were on disk.
 
 v1.7.1
     - add WindowsFirewall PowerSTIG block to WS2016, WS2019, and WS2022

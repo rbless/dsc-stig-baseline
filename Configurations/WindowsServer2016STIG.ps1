@@ -63,6 +63,14 @@ Configuration windowsserver2016stig {
                 'V-225036' = @{
                     ValueData = 'You are accessing a U.S. Government information system, which includes (1) this computer, (2) this computer network, (3) all computers connected to this network, and (4) all devices and storage media attached to this network or to a computer on this network. This information system is provided for U.S. Government-authorized use only. Unauthorized or improper use of this system may result in disciplinary action, as well as civil and criminal penalties. By using this information system, you understand and consent to the following: You have no reasonable expectation of privacy regarding any communications or data transiting or stored on this information system. At any time, and for any lawful government purpose, the government may monitor, intercept, and search and seize any communication or data transiting or stored on this information system. Any communications or data transiting or stored on this information system may be disclosed or used for any lawful government purpose. Nothing herein consents to the search or seizure of a privately-owned computer or other privately owned communications device, or the contents thereof, that is in the system user home. Opening e-mails from unknown/unconfirmed websites may open the Department''s systems to malware.'
                 }
+                ##### v-224938 security event log max size. stig min is 196608 KB. bumped to 1048576 (1 GB) to match the parity fix applied to ws2019 after the 2026-11-12 scan showed the powerstig default not landing in actual registry. #####
+                'V-224938' = @{
+                    ValueData = '1048576'
+                }
+                ##### v-225027 rename built in guest account. default org value was empty so the rename was skipped. 'DisabledGuest' makes the state obvious. #####
+                'V-225027' = @{
+                    OptionValue = 'DisabledGuest'
+                }
             }
         }
 

@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.3",
+  "PackageVersion": "1.7.4",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -18,6 +18,12 @@
     "DotNetFramework40STIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.4",
+      "Date": "2026-12-02",
+      "Author": "Ryan",
+      "Notes": "Phase 5 OrgSettings tuning on all three OS configs. Bumped security event log max size to 1048576 KB (1 GB) across V-224938 (WS2016), V-205797 (WS2019), and V-254359 (WS2022). STIG min is 196608 KB but the PowerSTIG default was not landing in actual registry on the 2026-11-12 scan even though DSC had been on the host since June. Bigger explicit value fixes the silent gap. Also renamed the built in guest account to 'DisabledGuest' across V-225027 (WS2016), V-205910 (WS2019), and V-254448 (WS2022). Default was empty which skipped the rename entirely and SCAP flagged it. Name makes the account state obvious. OrgSettings only this release. No SkipRule changes. No new resources. No bootstrap changes."
+    },
     {
       "Version": "1.7.3",
       "Date": "2026-12-02",

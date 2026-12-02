@@ -767,3 +767,17 @@ v1.7.3
       once V-225238 is unblocked by EA, a supplemental Registry resource
       for SystemDefaultTlsVersions=1 may be needed to fully satisfy the
       SCAP check.
+
+v1.7.4
+    - Bumped security event log max size to 1048576 KB (1 GB) across
+      all three OS configs. OrgSettings keys: V-224938 (WS2016),
+      V-205797 (WS2019), V-254359 (WS2022). STIG min is 196608 KB but
+      the PowerSTIG default was not landing in actual registry on the
+      2026-11-12 scan even though DSC had been on the host since June.
+      Bigger explicit value fixes the silent gap.
+    - Renamed the built in guest account to 'DisabledGuest' across the
+      same three configs. OrgSettings keys: V-225027 (WS2016), V-205910
+      (WS2019), V-254448 (WS2022). Default org value was empty which
+      skipped the rename entirely and SCAP flagged it. Name makes the
+      account state obvious.
+    - OrgSettings only. No SkipRule changes. No new resources.

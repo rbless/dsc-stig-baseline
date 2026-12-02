@@ -173,6 +173,93 @@ keep this updated when rules are added or removed. reasoning is documented here 
   V-274444  sa account disable
     reason: same as V-214028 above. sql 2022 equivalent rule.
 
+--- .net framework 4.0 ---
+
+  skiprule entries in Configurations\DotNetFramework40STIG.ps1:
+
+  V-225223  strong name verification bypass registry cleanup
+    reason: PowerSTIG would delete any value under
+            HKLM\SOFTWARE\Microsoft\StrongName\Verification. deferred pending
+            a fleet audit -- legacy apps occasionally register entries here
+            to skip strong-name verification on self-signed dlls. removing
+            them without knowing which apps depend on them risks breakage.
+            EA to POAM with findings per audit. reasoning for the POAM is
+            owned by EA, not the DSC maintainers.
+
+  V-225238.a / .b  SchUseStrongCrypto (TLS strong crypto for .NET)
+    reason: forces .NET networking code to use OS-default TLS. known risk on
+            SSIS packages that hard-code TLS 1.0. deferred pending both fleet
+            reg state verification (SchUseStrongCrypto / SystemDefaultTls
+            Versions on 64-bit and Wow6432Node paths) and EA TLS 1.0
+            clearance for the SSIS surface. once unblocked, may also need
+            a supplemental Registry resource for SystemDefaultTlsVersions
+            since PowerSTIG only sets SchUseStrongCrypto.
+
+  manual rules (dscresource=None in the processed STIG -- no DSC
+  enforcement is applied. documented here as audit trail for cyber
+  review. EA POAM reasoning for findings sits with EA per top-down
+  decision; it is not on DSC maintainers to supply mitigation text):
+
+  V-225225  non-default publisher membership conditions (.NET 3.5+ CAS)
+    status: .NET 3.5 confirmed present on fleet (EA 2026-12-02). EA to POAM
+            with whether non-default publisher membership conditions exist
+            in the CAS policy and ISSO approval documentation if so.
+
+  V-225226  publisher verification
+    status: assumed N/A per STIG check text COTS exemption. EA to confirm
+            on request if cyber challenges the exemption.
+
+  V-225227  CAS policy files included in backup plan
+    status: covered by full-VM backup (EA 2026-12-02). flips back to needing
+            per-file backup inclusion when SQL-aware backups replace full-VM
+            backups; EA to update at that time.
+
+  V-225228  .NET remoting HTTP channel must use 443 / TLS
+    status: FINDING. EA confirmed HTTP remoting on ports 8080 and 80, not
+            443 (2026-12-02). EA to POAM with migration plan to 443/TLS or
+            compensating controls.
+
+  V-225229  .NET versions must be vendor-supported
+    status: CLOSED / COMPLIANT. .NET 3.5 and 4.7 installed per EA
+            (2026-12-02). both under vendor support on in-rotation OSes.
+            (note: EA mentioned ".NET 8.0 is Java" which is almost
+            certainly Java 8 mislabeled in an inventory tool -- unrelated
+            to .NET Framework.)
+
+  V-225230  (not yet surveyed)
+    status: pending EA response.
+
+  V-225232  NetFx40_LegacySecurityPolicy present in app config
+    status: FINDING. EA confirmed presence in at least one *.exe.config
+            (2026-12-02). STIG requires prior .NET STIG guidance to also
+            apply to the affected app. EA to POAM with which app and the
+            mitigation plan. DSC cannot remove without app-owner coordination.
+
+  V-225233  loadFromRemoteSources sandboxing
+    status: FINDING. EA confirmed loadFromRemoteSources=true in SQL Server
+            Remote Debugger config (2026-12-02); sandboxing controls not
+            yet documented. SSRD is a dev/support tool and may not be
+            required in prod -- EA / DBA to decide between disabling SSRD
+            in prod or documenting existing sandbox controls, then POAM
+            per decision.
+
+  V-225234  custom defaultProxy or bypass
+    status: assumed COMPLIANT per EA (2026-12-02). verification sweep of
+            *.exe.config across representative servers requested before
+            finalizing; if sweep is clean, close.
+
+  V-225235  (not yet surveyed)
+    status: pending EA response.
+
+  V-225236  .NET 4.0 application inventory
+    status: EA has partial inventory. holding for separate discussion
+            before closing or POAM.
+
+  V-225237  .NET remoting TCP channel must have secure=true
+    status: EA confirmed TCP remoting on one server (2026-12-02); secure=
+            true state on that server is not yet verified. follow-up with
+            EA / app owner pending.
+
 
 ********* landmines and known behavior *********
 
@@ -655,3 +742,28 @@ v1.7.1
     - no SkipRule entries required. no new module imports needed.
     - no sql fleet risk: rules apply to Windows Firewall policy registry
       keys only -- not to inbound/outbound port rules or sql configuration.
+
+v1.7.3
+    - new Configurations\DotNetFramework40STIG.ps1 wraps the PowerSTIG
+      DotNetFramework composite at FrameworkVersion '4' / StigVersion '2.7'.
+      covers the Microsoft .NET Framework 4.0 STIG.
+    - the processed stig contains 18 rules; PowerSTIG only automates 6.
+      enforced on first drop: V-225224 (authenticode strict cert validation
+      State=146432), V-225231.a/.b (AllowStrongNameBypass=0 on 64-bit and
+      Wow6432Node).
+    - skipped pending risk audit (see active skip rules section for details):
+      V-225223 (StrongName\Verification entry removal), V-225238.a/.b
+      (SchUseStrongCrypto / TLS strong crypto).
+    - the remaining 12 rules are dscresource=None (manual-check only) and
+      are documented in the active skip rules section with EA POAM status
+      per rule, as audit trail for cyber review. POAM reasoning for the
+      findings sits with the enterprise applications team per top-down
+      decision, not with the DSC maintainers.
+    - bootstrap.ps1 adds DotNetFramework40 to detection (always compiled
+      on any supported windows server, same pattern as DefenderAV) and to
+      the configmap. no new bootstrap parameters needed.
+    - SCAP note: V-225238's SCAP check reads both SchUseStrongCrypto and
+      SystemDefaultTlsVersions; PowerSTIG only sets SchUseStrongCrypto.
+      once V-225238 is unblocked by EA, a supplemental Registry resource
+      for SystemDefaultTlsVersions=1 may be needed to fully satisfy the
+      SCAP check.

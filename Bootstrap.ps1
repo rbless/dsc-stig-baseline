@@ -110,6 +110,11 @@ function Get-StigTargets {
         $detected.Add('DefenderAV')
     }
 
+    ##### .net framework 4.x ships with every supported windows server (bundled since 2012). same always-add pattern as DefenderAV so the stig compiles alongside the os. #####
+    if ($detected | Where-Object { $_ -match '^WS' }) {
+        $detected.Add('DotNetFramework40')
+    }
+
     # sql server -- enumerate Instance Names\SQL registry values, which list actual engine instances.
     # each value name is the instance name (MSSQLSERVER for default, or a named instance like SQLEXPRESS).
     # each value data is MSSQLXX.INSTANCENAME where XX encodes the sql major version
@@ -219,7 +224,8 @@ $configmap = [ordered]@{
     'IIS10.0'      = @{ Script = 'Configurations\IIS10STIG.ps1';              Function = 'iis10stig'              }
     'Apache2.4'    = @{ Script = 'Configurations\Apache24STIG.ps1';           Function = 'apache24stig'           }
     'AdobeAcrobat' = @{ Script = 'Configurations\AdobeAcrobatSTIG.ps1';       Function = 'adobeacrobatstig'       }
-    'DefenderAV'   = @{ Script = 'Configurations\DefenderAVSTIG.ps1';         Function = 'defenderavstig'         }
+    'DefenderAV'        = @{ Script = 'Configurations\DefenderAVSTIG.ps1';         Function = 'defenderavstig'         }
+    'DotNetFramework40' = @{ Script = 'Configurations\DotNetFramework40STIG.ps1';  Function = 'dotnetframework40stig'  }
 }
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.2",
+  "PackageVersion": "1.7.3",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -14,9 +14,16 @@
     "SqlServer2022STIG": "1.0.0",
     "IIS10STIG": "1.0.0",
     "AdobeAcrobatSTIG": "1.0.0",
-    "DefenderAVSTIG": "1.0.0"
+    "DefenderAVSTIG": "1.0.0",
+    "DotNetFramework40STIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.3",
+      "Date": "2026-12-02",
+      "Author": "Ryan",
+      "Notes": "New Configurations\\DotNetFramework40STIG.ps1 wraps the PowerSTIG DotNetFramework composite at FrameworkVersion '4' / StigVersion '2.7'. The processed STIG has 18 rules; PowerSTIG only automates 6. Enforced on first drop: V-225224 (Authenticode strict validation), V-225231.a/.b (AllowStrongNameBypass=0). Skipped pending risk audit: V-225223 (StrongName\\Verification bypass entry removal -- legacy apps may rely), V-225238.a/.b (SchUseStrongCrypto -- known SSIS/TLS 1.0 risk, deferred until EA clearance and fleet reg state verification). The remaining 12 rules are dscresource=None (manual-check only) and are documented in readme active skip rules section as audit trail for cyber with EA POAM status; POAM reasoning per top-down decision sits with the enterprise applications team not the DSC maintainers. Bootstrap.ps1 adds DotNetFramework40 to detection (always compiled on any supported windows server) and to the configmap; no new params needed."
+    },
     {
       "Version": "1.7.2",
       "Date": "2026-12-01",

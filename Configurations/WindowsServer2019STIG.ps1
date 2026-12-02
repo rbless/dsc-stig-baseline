@@ -32,6 +32,7 @@ Configuration windowsserver2019stig {
 
     Import-DscResource -ModuleName PowerSTIG
     Import-DscResource -ModuleName PSDscResources
+    Import-DscResource -ModuleName AuditPolicyDsc
 
     ##### build skip list at configuration scope so the sql-conditional block below can append to it before the WindowsServer resource consumes it. V-205737.a/.b/.c (RegistryAccessEntry on HKLM:\SOFTWARE, HKLM:\SECURITY, HKLM:\SYSTEM) are skipped when a sql engine is present: hklm:\system acl diverges from powerstig baseline due to a sql server install adding a service sid. this causes SCC SCAP scans to pass while LCM notes drift. known friction between the two softwares. #####
     $skiprules = @(
@@ -89,6 +90,58 @@ Configuration windowsserver2019stig {
                 'V-242006.a' = @{ ValueData = '16384' }  # public profile log size — Policies hive
                 'V-242006.b' = @{ ValueData = '16384' }  # public profile log size — SharedAccess hive
             }
+        }
+
+        # ---------------------------------------------------------------
+        # object access audit subcategories (V-278934-9)
+        # PowerSTIG lists these in the processed STIG but all are
+        # dscresource=none, so the WindowsServer composite does not
+        # enforce them. we add them directly with AuditPolicySubcategory.
+        # subcategories generate no events without SACLs on specific
+        # objects, so this stays quiet on servers with no auditing
+        # SACLs configured.
+        # ---------------------------------------------------------------
+
+        ##### v-278934 file system failure #####
+        AuditPolicySubcategory audit_filesystem_failure {
+            Name      = 'File System'
+            AuditFlag = 'Failure'
+            Ensure    = 'Present'
+        }
+
+        ##### v-278935 file system success #####
+        AuditPolicySubcategory audit_filesystem_success {
+            Name      = 'File System'
+            AuditFlag = 'Success'
+            Ensure    = 'Present'
+        }
+
+        ##### v-278936 handle manipulation failure #####
+        AuditPolicySubcategory audit_handle_failure {
+            Name      = 'Handle Manipulation'
+            AuditFlag = 'Failure'
+            Ensure    = 'Present'
+        }
+
+        ##### v-278937 handle manipulation success #####
+        AuditPolicySubcategory audit_handle_success {
+            Name      = 'Handle Manipulation'
+            AuditFlag = 'Success'
+            Ensure    = 'Present'
+        }
+
+        ##### v-278938 registry failure #####
+        AuditPolicySubcategory audit_registry_failure {
+            Name      = 'Registry'
+            AuditFlag = 'Failure'
+            Ensure    = 'Present'
+        }
+
+        ##### v-278939 registry success #####
+        AuditPolicySubcategory audit_registry_success {
+            Name      = 'Registry'
+            AuditFlag = 'Success'
+            Ensure    = 'Present'
         }
 
         ##### dos logon banner caption - replaces dod-locked caption from v-205632 with dos-approved text #####

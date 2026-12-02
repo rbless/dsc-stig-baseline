@@ -781,3 +781,16 @@ v1.7.4
       skipped the rename entirely and SCAP flagged it. Name makes the
       account state obvious.
     - OrgSettings only. No SkipRule changes. No new resources.
+
+v1.7.5
+    - added 6 AuditPolicySubcategory blocks to WS2019 and WS2022
+      configs for object access audit subcategories. WS2019 closes
+      V-278934-9. WS2022 closes V-278942-7.
+    - covers file system, handle manipulation, and registry
+      subcategories in both success and failure directions.
+    - PowerSTIG has these V-IDs in the processed STIG but all are
+      dscresource=none. enforcing here supplements what the
+      WindowsServer composite does not cover.
+    - WS2016 STIG has no V-278xxx cluster. no change to that config.
+    - AuditPolicyDsc module was already vendored. added
+      Import-DscResource to both OS configs. no new modules.

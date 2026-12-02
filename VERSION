@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.4",
+  "PackageVersion": "1.7.5",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -18,6 +18,12 @@
     "DotNetFramework40STIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.5",
+      "Date": "2026-12-02",
+      "Author": "Ryan",
+      "Notes": "phase 4 adds advanced audit policy subcategory enforcement for object access on WS2019 and WS2022. PowerSTIG lists V-278934-9 (WS2019) and V-278942-7 (WS2022) in the processed STIG but all are dscresource=none so the composite does not enforce them. added 6 AuditPolicySubcategory blocks to each of those two OS configs covering file system, handle manipulation, and registry subcategories in both success and failure directions. AuditPolicyDsc module (already vendored) now imported in both configs. WS2016 STIG does not contain these V-IDs, no change to that config. these subcategories generate no events without SACLs on specific objects, so the scan passes and log volume stays quiet unless something separately deploys auditing SACLs on this fleet."
+    },
     {
       "Version": "1.7.4",
       "Date": "2026-12-02",

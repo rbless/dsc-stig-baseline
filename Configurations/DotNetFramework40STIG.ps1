@@ -12,27 +12,24 @@
     the enterprise applications team per the top-down decision not to have
     the DSC maintainers supply mitigation reasoning.
 
-    of the 6 automatable rules, 3 are enforced by default and 3 are in the
-    SkipRule list pending risk assessment:
-      ENFORCED: V-225224       (authenticode State=146432, strict cert
-                                validation)
-                V-225231.a/.b  (AllowStrongNameBypass=0 on 64-bit and
-                                Wow6432Node -- disables full-trust strong
-                                name bypass)
-      SKIPPED:  V-225223       (removes any entries under HKLM\SOFTWARE\
-                                Microsoft\StrongName\Verification -- legacy
-                                apps may rely on these bypass entries. fleet
-                                audit required first.)
-                V-225238.a/.b  (SchUseStrongCrypto=1 on 64-bit and Wow6432
-                                Node -- forces .NET to use OS-default TLS.
-                                known risk on SSIS packages that may depend
-                                on TLS 1.0. deferred pending fleet reg state
-                                verification and EA TLS 1.0 clearance.)
+    all 6 automatable rules are now enforced after the 2026-12-04 fleet audit
+    cleared V-225223 and V-225238 across the fleet. no SkipRule entries.
+      V-225223       (removes any entries under HKLM\SOFTWARE\Microsoft\
+                      StrongName\Verification -- fleet audit showed no entries
+                      fleet wide, so this is a no op on current state and
+                      locks against future bypass registration)
+      V-225224       (authenticode State=146432, strict cert validation)
+      V-225231.a/.b  (AllowStrongNameBypass=0 on 64-bit and Wow6432Node --
+                      disables full-trust strong name bypass)
+      V-225238.a/.b  (SchUseStrongCrypto=1 on 64-bit and Wow6432Node -- forces
+                      .NET to use OS-default TLS. fleet audit showed already
+                      compliant everywhere.)
 
-    SCAP note: V-225238 in the SCAP benchmark also checks SystemDefaultTls
-    Versions. PowerSTIG only enforces SchUseStrongCrypto. once V-225238 is
-    unblocked by EA, a supplemental Registry resource for SystemDefaultTls
-    Versions=1 on both paths may be needed to satisfy the full SCAP check.
+    SCAP note: V-225238 in the SCAP benchmark also reads SystemDefaultTls
+    Versions. PowerSTIG only writes SchUseStrongCrypto. supplemental Registry
+    resources are declared below for SystemDefaultTlsVersions=1 on both paths.
+    fleet audit showed the value already at 1 fleet wide, so these are no ops
+    on apply and exist to lock the value against future drift.
 
 .PARAMETER nodename
     target node name. defaults to 'localhost' for push-mode local application.
@@ -42,25 +39,40 @@
     section. that section carries the EA POAM status per rule.
 #>
 
-##### dotnetframework40stig: top-level dsc configuration wrapper around the PowerSTIG DotNetFramework composite resource. applies the .NET Framework 4.0 STIG to the target node with a tuned SkipRule set that excludes rules deferred pending fleet audit or EA clearance. #####
+##### dotnetframework40stig: top-level dsc configuration wrapper around the PowerSTIG DotNetFramework composite resource plus a supplemental SystemDefaultTlsVersions registry pair. applies the full .NET Framework 4.0 STIG automatable surface to the target node with no SkipRule entries. #####
 Configuration dotnetframework40stig {
     param (
         [string]$nodename = 'localhost'
     )
 
     Import-DscResource -ModuleName PowerSTIG
+    Import-DscResource -ModuleName PSDscResources
 
     Node $nodename {
 
-        ##### PowerSTIG DotNetFramework composite -- FrameworkVersion '4' selects the .NET 4.x stig, StigVersion '2.7' pins the processed stig xml. SkipRule entries below are the rules deferred pending fleet audit; see this file's header for rationale per rule. the 12 manual-check rules (dscresource=None) do not require SkipRule entries because the composite never attempts to enforce them in the first place. #####
+        ##### PowerSTIG DotNetFramework composite -- FrameworkVersion '4' selects the .NET 4.x stig, StigVersion '2.7' pins the processed stig xml. the 12 manual-check rules (dscresource=None) do not require SkipRule entries because the composite never attempts to enforce them in the first place. #####
         DotNetFramework dotnetstig {
             FrameworkVersion = '4'
             StigVersion      = '2.7'
-            SkipRule         = @(
-                'V-225223',    # removes HKLM\SOFTWARE\Microsoft\StrongName\Verification entries. deferred pending fleet audit -- legacy apps may rely on bypass entries. EA to POAM with findings.
-                'V-225238.a',  # SchUseStrongCrypto=1 (64-bit). deferred pending EA TLS 1.0 clearance and fleet reg state verification. SSIS packages are the primary risk.
-                'V-225238.b'   # SchUseStrongCrypto=1 (Wow6432Node). see V-225238.a.
-            )
+        }
+
+        ##### supplemental to V-225238: PowerSTIG only writes SchUseStrongCrypto but SCAP also reads SystemDefaultTlsVersions on both paths. fleet audit showed already at 1 fleet wide, so these are no ops on apply and lock the value against future drift. #####
+        Registry systemdefaulttls_x64 {
+            Key       = 'HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319'
+            ValueName = 'SystemDefaultTlsVersions'
+            ValueType = 'dword'
+            ValueData = '1'
+            Ensure    = 'Present'
+            Force     = $true
+        }
+
+        Registry systemdefaulttls_wow {
+            Key       = 'HKLM:\SOFTWARE\Wow6432Node\Microsoft\.NETFramework\v4.0.30319'
+            ValueName = 'SystemDefaultTlsVersions'
+            ValueType = 'dword'
+            ValueData = '1'
+            Ensure    = 'Present'
+            Force     = $true
         }
     }
 }

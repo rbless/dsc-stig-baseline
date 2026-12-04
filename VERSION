@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.5",
+  "PackageVersion": "1.7.6",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -18,6 +18,12 @@
     "DotNetFramework40STIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.6",
+      "Date": "2026-12-04",
+      "Author": "Ryan",
+      "Notes": "audit cleared V-225223 and V-225238 on all 7 servers. dropped both from SkipRule. added a Registry write for SystemDefaultTlsVersions on both paths since SCAP reads it but PowerSTIG does not. phase 3 automatable side is done."
+    },
     {
       "Version": "1.7.5",
       "Date": "2026-12-02",

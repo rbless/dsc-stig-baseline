@@ -175,25 +175,11 @@ keep this updated when rules are added or removed. reasoning is documented here 
 
 --- .net framework 4.0 ---
 
-  skiprule entries in Configurations\DotNetFramework40STIG.ps1:
-
-  V-225223  strong name verification bypass registry cleanup
-    reason: PowerSTIG would delete any value under
-            HKLM\SOFTWARE\Microsoft\StrongName\Verification. deferred pending
-            a fleet audit -- legacy apps occasionally register entries here
-            to skip strong-name verification on self-signed dlls. removing
-            them without knowing which apps depend on them risks breakage.
-            EA to POAM with findings per audit. reasoning for the POAM is
-            owned by EA, not the DSC maintainers.
-
-  V-225238.a / .b  SchUseStrongCrypto (TLS strong crypto for .NET)
-    reason: forces .NET networking code to use OS-default TLS. known risk on
-            SSIS packages that hard-code TLS 1.0. deferred pending both fleet
-            reg state verification (SchUseStrongCrypto / SystemDefaultTls
-            Versions on 64-bit and Wow6432Node paths) and EA TLS 1.0
-            clearance for the SSIS surface. once unblocked, may also need
-            a supplemental Registry resource for SystemDefaultTlsVersions
-            since PowerSTIG only sets SchUseStrongCrypto.
+  no skiprule entries in Configurations\DotNetFramework40STIG.ps1 as of
+  v1.7.6. the 2026-12-04 fleet audit cleared V-225223 and V-225238 on
+  all surveyed servers. both are now enforced. a supplemental Registry
+  pair for SystemDefaultTlsVersions was added in the same config since
+  PowerSTIG only writes SchUseStrongCrypto but SCAP reads both.
 
   manual rules (dscresource=None in the processed STIG -- no DSC
   enforcement is applied. documented here as audit trail for cyber
@@ -794,3 +780,9 @@ v1.7.5
     - WS2016 STIG has no V-278xxx cluster. no change to that config.
     - AuditPolicyDsc module was already vendored. added
       Import-DscResource to both OS configs. no new modules.
+
+v1.7.6
+    - 7/7 fleet audit cleared V-225223 and V-225238. unskipped both.
+    - added Registry write for SystemDefaultTlsVersions on both paths.
+      SCAP reads it, PowerSTIG does not. locks it against drift.
+    - phase 3 automatable side is done.

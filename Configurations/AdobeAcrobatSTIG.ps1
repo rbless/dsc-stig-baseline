@@ -31,7 +31,7 @@ Configuration adobeacrobatstig {
         # applied only if acrobat pro is installed on this node
         # ---------------------------------------------------------------
 
-        ##### check for acrobat pro installation before applying — both 32-bit and 64-bit registry paths checked #####
+        # check for acrobat pro installation before applying — both 32-bit and 64-bit registry paths checked
         $acroproinstalled = (Test-Path 'HKLM:\SOFTWARE\Adobe\Adobe Acrobat') -or
                             (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\Adobe\Adobe Acrobat')
 
@@ -47,7 +47,7 @@ Configuration adobeacrobatstig {
         # applied only if acrobat reader is installed on this node
         # ---------------------------------------------------------------
 
-        ##### check for acrobat reader installation before applying #####
+        # check for acrobat reader installation before applying
         $acroreaderinstalled = (Test-Path 'HKLM:\SOFTWARE\Adobe\Acrobat Reader') -or
                                (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\Adobe\Acrobat Reader')
 

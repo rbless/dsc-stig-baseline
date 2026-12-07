@@ -51,7 +51,7 @@ function Write-Log {
 # ---------------------------------------------------------------------------
 # modules to vendor
 # ---------------------------------------------------------------------------
-##### these are the exact modules bootstrap.ps1 will install on the target vm — keep this list in sync with the requiredmodules list in build-package.ps1 #####
+# these are the exact modules bootstrap.ps1 will install on the target vm — keep this list in sync with the requiredmodules list in build-package.ps1
 $modules = @(
     'PowerSTIG'
     'PSDscResources'
@@ -73,11 +73,11 @@ try {
 
     $null = New-Item -ItemType Directory -Path $outputpath -Force
 
-    ##### windows server 2016 defaults to tls 1.0 — psgallery requires tls 1.2, force it for this session #####
+    # windows server 2016 defaults to tls 1.0 — psgallery requires tls 1.2, force it for this session
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     Write-Log "tls 1.2 enforced for psgallery connectivity"
 
-    ##### install nuget provider upfront so save-module doesn't trigger an interactive ShouldContinue prompt #####
+    # install nuget provider upfront so save-module doesn't trigger an interactive ShouldContinue prompt
     $nuget = Get-PackageProvider -Name NuGet -ErrorAction SilentlyContinue
     if (-not $nuget -or $nuget.Version -lt [version]'2.8.5.201') {
         Write-Log "installing nuget package provider"
@@ -88,7 +88,7 @@ try {
     foreach ($mod in $modules) {
         Write-Log "downloading: $mod"
 
-        ##### use save-module instead of install-module — writes the module to disk without touching the system module path #####
+        # use save-module instead of install-module — writes the module to disk without touching the system module path
         Save-Module -Name $mod -Path $outputpath -Repository PSGallery -Force
 
         $savedpath = Join-Path $outputpath $mod

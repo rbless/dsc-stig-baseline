@@ -43,7 +43,7 @@ $null         = New-Item -ItemType Directory -Path $logdir -Force
 $logfile      = Join-Path $logdir "DriftTest_$timestamp.log"
 $reportfile   = Join-Path $logdir "DriftReport_$timestamp.json"
 
-##### write-log: accepts a message string and optional level (info/warn/error). builds a timestamped entry string, appends it to the log file, then routes output to write-warning, write-error, or write-host depending on level #####
+# write-log: accepts a message string and optional level (info/warn/error). builds a timestamped entry string, appends it to the log file, then routes output to write-warning, write-error, or write-host depending on level
 function Write-Log {
     param(
         [string]$message,
@@ -67,12 +67,12 @@ try {
 
     $mofpath = Join-Path $dscroot 'MOF'
 
-    ##### check if the mof directory exists -- if missing, bootstrap has not run yet, abort #####
+    # check if the mof directory exists -- if missing, bootstrap has not run yet, abort
     if (-not (Test-Path $mofpath)) {
         throw "mof directory not found at '$mofpath'. run Bootstrap.ps1 first."
     }
 
-    ##### find all subfolders under MOF\ that contain at least one .mof file -- each is one compiled stig target #####
+    # find all subfolders under MOF\ that contain at least one .mof file -- each is one compiled stig target
     $mofdirs = Get-ChildItem -Path $mofpath -Directory | Where-Object {
         Get-ChildItem -Path $_.FullName -Filter '*.mof' -ErrorAction SilentlyContinue
     }
@@ -83,7 +83,7 @@ try {
 
     Write-Log "targets to test: $($mofdirs.Name -join ', ')"
 
-    ##### pull last apply status from the lcm once -- not per-target since the lcm only tracks one active config at a time #####
+    # pull last apply status from the lcm once -- not per-target since the lcm only tracks one active config at a time
     $lastrun = Get-DscConfigurationStatus -ErrorAction SilentlyContinue
     $lastruninfo = if ($lastrun) {
         [ordered]@{
@@ -101,20 +101,20 @@ try {
     $totalcompliant  = 0
     $anydrift        = $false
 
-    ##### iterate each mof subfolder and run a compliance test.
-    ##### note: on ps 5.1 (ws2016/2019), -Path and -Detailed cannot be used together.
-    ##### we get overall pass/fail from -Path, then re-run -Detailed (no -Path) for per-resource detail
-    ##### against the currently active lcm configuration for that target. #####
+    # iterate each mof subfolder and run a compliance test.
+    # note: on ps 5.1 (ws2016/2019), -Path and -Detailed cannot be used together.
+    # we get overall pass/fail from -Path, then re-run -Detailed (no -Path) for per-resource detail
+    # against the currently active lcm configuration for that target.
     foreach ($mofdir in $mofdirs) {
         $target = $mofdir.Name
         Write-Log "--- testing: $target ---"
 
-        ##### get overall pass/fail against the mof on disk -- some controls throw on standalone vms (e.g. domain SID checks), treat as non-compliant if test itself errors #####
+        # get overall pass/fail against the mof on disk -- some controls throw on standalone vms (e.g. domain SID checks), treat as non-compliant if test itself errors
         $indesiredstate = $false
         try { $indesiredstate = Test-DscConfiguration -Path $mofdir.FullName } catch { Write-Log "test error for $target (non-fatal, marking non-compliant): $_" 'warn' }
 
-        ##### attempt detailed per-resource results -- only works against current lcm config, best-effort #####
-        ##### some controls (e.g. domain SID user rights assignments) throw terminating errors on standalone vms -- catch and continue #####
+        # attempt detailed per-resource results -- only works against current lcm config, best-effort
+        # some controls (e.g. domain SID user rights assignments) throw terminating errors on standalone vms -- catch and continue
         $detailed = $null
         try { $detailed = Test-DscConfiguration -Detailed -ErrorAction SilentlyContinue } catch { Write-Log "detailed test warning (non-fatal): $_" 'warn' }
         $driftedresources  = @()
@@ -140,7 +140,7 @@ try {
             Write-Log "$target -- compliant"
         }
 
-        ##### build per-target result block for the json report #####
+        # build per-target result block for the json report
         $targetresults.Add([ordered]@{
             target              = $target
             indesiredstate      = $indesiredstate
@@ -167,7 +167,7 @@ try {
         })
     }
 
-    ##### build the top-level report aggregating all target results #####
+    # build the top-level report aggregating all target results
     $report = [ordered]@{
         computername            = $env:COMPUTERNAME
         timestamp               = (Get-Date -Format 'o')
@@ -178,11 +178,11 @@ try {
         targets                 = $targetresults
     }
 
-    ##### serialize the aggregated report to json and write to disk #####
+    # serialize the aggregated report to json and write to disk
     $report | ConvertTo-Json -Depth 8 | Out-File -FilePath $reportfile -Encoding UTF8
     Write-Log "report written: $reportfile"
 
-    ##### register event source if not present, then write drift summary as a json event for ama/winevent ingestion into log analytics #####
+    # register event source if not present, then write drift summary as a json event for ama/winevent ingestion into log analytics
     if (-not [System.Diagnostics.EventLog]::SourceExists('DSC-DriftTest')) {
         New-EventLog -LogName Application -Source 'DSC-DriftTest'
     }
@@ -192,7 +192,7 @@ try {
     Write-EventLog -LogName Application -Source 'DSC-DriftTest' -EventId $eventid -EntryType $entrytype -Message $eventmsg
     Write-Log "event written to Application log (EventId $eventid)"
 
-    ##### branch on overall compliance -- auto-remediate if enabled, otherwise exit 1 to signal drift to the pipeline #####
+    # branch on overall compliance -- auto-remediate if enabled, otherwise exit 1 to signal drift to the pipeline
     if (-not $anydrift) {
         Write-Log "result: compliant -- all targets in desired state ($totalcompliant resources)"
         Write-Log "========== drift test complete =========="

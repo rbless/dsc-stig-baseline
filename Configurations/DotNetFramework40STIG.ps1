@@ -39,7 +39,7 @@
     section. that section carries the EA POAM status per rule.
 #>
 
-##### dotnetframework40stig: top-level dsc configuration wrapper around the PowerSTIG DotNetFramework composite resource plus a supplemental SystemDefaultTlsVersions registry pair. applies the full .NET Framework 4.0 STIG automatable surface to the target node with no SkipRule entries. #####
+# dotnetframework40stig: top-level dsc configuration wrapper around the PowerSTIG DotNetFramework composite resource plus a supplemental SystemDefaultTlsVersions registry pair. applies the full .NET Framework 4.0 STIG automatable surface to the target node with no SkipRule entries.
 Configuration dotnetframework40stig {
     param (
         [string]$nodename = 'localhost'
@@ -50,13 +50,13 @@ Configuration dotnetframework40stig {
 
     Node $nodename {
 
-        ##### PowerSTIG DotNetFramework composite -- FrameworkVersion '4' selects the .NET 4.x stig, StigVersion '2.7' pins the processed stig xml. the 12 manual-check rules (dscresource=None) do not require SkipRule entries because the composite never attempts to enforce them in the first place. #####
+        # PowerSTIG DotNetFramework composite -- FrameworkVersion '4' selects the .NET 4.x stig, StigVersion '2.7' pins the processed stig xml. the 12 manual-check rules (dscresource=None) do not require SkipRule entries because the composite never attempts to enforce them in the first place.
         DotNetFramework dotnetstig {
             FrameworkVersion = '4'
             StigVersion      = '2.7'
         }
 
-        ##### supplemental to V-225238: PowerSTIG only writes SchUseStrongCrypto but SCAP also reads SystemDefaultTlsVersions on both paths. fleet audit showed already at 1 fleet wide, so these are no ops on apply and lock the value against future drift. #####
+        # supplemental to V-225238: PowerSTIG only writes SchUseStrongCrypto but SCAP also reads SystemDefaultTlsVersions on both paths. fleet audit showed already at 1 fleet wide, so these are no ops on apply and lock the value against future drift.
         Registry systemdefaulttls_x64 {
             Key       = 'HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319'
             ValueName = 'SystemDefaultTlsVersions'

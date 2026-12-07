@@ -39,7 +39,7 @@ $logdir  = Join-Path $dscroot 'Logs'
 $null    = New-Item -ItemType Directory -Path $logdir -Force
 $logfile = Join-Path $logdir "Apply_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
 
-##### write-log: accepts a message string and optional level (info/warn/error). builds a timestamped entry string, appends it to the log file, then routes output to write-warning, write-error, or write-host depending on level #####
+# write-log: accepts a message string and optional level (info/warn/error). builds a timestamped entry string, appends it to the log file, then routes output to write-warning, write-error, or write-host depending on level
 function Write-Log {
     param(
         [string]$message,
@@ -62,9 +62,9 @@ try {
     Write-Log "========== apply started on $env:COMPUTERNAME =========="
     Write-Log "force: $force"
 
-    ##### check lcm refreshmode before doing any work -- disabled mode means bootstrap has not run
-    ##### or a gpo has overridden the lcm config. start-dscconfiguration and test-dscconfiguration
-    ##### both fail in disabled mode, so catch it early with an actionable message #####
+    # check lcm refreshmode before doing any work -- disabled mode means bootstrap has not run
+    # or a gpo has overridden the lcm config. start-dscconfiguration and test-dscconfiguration
+    # both fail in disabled mode, so catch it early with an actionable message
     $lcmstate = Get-DscLocalConfigurationManager -ErrorAction SilentlyContinue
     if ($lcmstate -and $lcmstate.RefreshMode -eq 'Disabled') {
         throw "lcm refreshmode is 'Disabled' on $env:COMPUTERNAME. run Bootstrap.ps1 to reconfigure the lcm to Push mode before running Apply."
@@ -72,12 +72,12 @@ try {
 
     $mofpath = Join-Path $dscroot 'MOF'
 
-    ##### check if the mof directory exists -- if missing, bootstrap has not run yet, abort #####
+    # check if the mof directory exists -- if missing, bootstrap has not run yet, abort
     if (-not (Test-Path $mofpath)) {
         throw "mof directory not found at '$mofpath'. run Bootstrap.ps1 first."
     }
 
-    ##### find all subfolders under MOF\ that contain at least one .mof file -- each subfolder is one compiled stig target #####
+    # find all subfolders under MOF\ that contain at least one .mof file -- each subfolder is one compiled stig target
     $mofdirs = Get-ChildItem -Path $mofpath -Directory | Where-Object {
         Get-ChildItem -Path $_.FullName -Filter '*.mof' -ErrorAction SilentlyContinue
     }
@@ -91,7 +91,7 @@ try {
     $applied  = 0
     $drifted  = 0
 
-    ##### iterate each mof subfolder and apply the configuration -- wait for completion before moving to the next target #####
+    # iterate each mof subfolder and apply the configuration -- wait for completion before moving to the next target
     foreach ($mofdir in $mofdirs) {
         $target = $mofdir.Name
         Write-Log "--- applying: $target ---"
@@ -105,9 +105,9 @@ try {
 
         Start-DscConfiguration @params
 
-        ##### post-apply compliance check -- wrapped in try/catch because the lcm can enter a transitional
-        ##### state after applying (e.g. pending reboot) that causes test-dscconfiguration to throw.
-        ##### a failure here is non-fatal -- the apply already ran, log a warning and continue. #####
+        # post-apply compliance check -- wrapped in try/catch because the lcm can enter a transitional
+        # state after applying (e.g. pending reboot) that causes test-dscconfiguration to throw.
+        # a failure here is non-fatal -- the apply already ran, log a warning and continue.
         try {
             $testresult = Test-DscConfiguration -Path $mofdir.FullName
             if ($testresult) {

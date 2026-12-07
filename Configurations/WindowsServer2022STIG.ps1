@@ -34,7 +34,7 @@ Configuration windowsserver2022stig {
     Import-DscResource -ModuleName PSDscResources
     Import-DscResource -ModuleName AuditPolicyDsc
 
-    ##### build skip list at configuration scope so the sql-conditional block below can append to it before the WindowsServer resource consumes it. V-254254.a/.b/.c (RegistryAccessEntry on HKLM:\SOFTWARE, HKLM:\SECURITY, HKLM:\SYSTEM) are skipped when a sql engine is present: hklm:\system acl diverges from powerstig baseline due to a sql server install adding a service sid. this causes SCC SCAP scans to pass while LCM notes drift. known friction between the two softwares. #####
+    # build skip list at configuration scope so the sql-conditional block below can append to it before the WindowsServer resource consumes it. V-254254.a/.b/.c (RegistryAccessEntry on HKLM:\SOFTWARE, HKLM:\SECURITY, HKLM:\SYSTEM) are skipped when a sql engine is present: hklm:\system acl diverges from powerstig baseline due to a sql server install adding a service sid. this causes SCC SCAP scans to pass while LCM notes drift. known friction between the two softwares.
     $skiprules = @(
         'V-254439',  # deny log on through remote desktop services - blocks local accounts, not applicable to gapped/avd environment
         'V-254435',  # deny access to this computer from the network - default includes local account, blocks rdp on standalone vms
@@ -57,7 +57,7 @@ Configuration windowsserver2022stig {
         # run Get-StigList to confirm the latest stigversion available.
         # ---------------------------------------------------------------
 
-        ##### applies the full disa stig for windows server 2022 via the powerstig WindowsServer resource #####
+        # applies the full disa stig for windows server 2022 via the powerstig WindowsServer resource
         WindowsServer baselinestig {
             OsVersion   = '2022'
             OsRole      = $osrole
@@ -71,11 +71,11 @@ Configuration windowsserver2022stig {
                 'V-254457' = @{
                     ValueData = 'You are accessing a U.S. Government information system, which includes (1) this computer, (2) this computer network, (3) all computers connected to this network, and (4) all devices and storage media attached to this network or to a computer on this network. This information system is provided for U.S. Government-authorized use only. Unauthorized or improper use of this system may result in disciplinary action, as well as civil and criminal penalties. By using this information system, you understand and consent to the following: You have no reasonable expectation of privacy regarding any communications or data transiting or stored on this information system. At any time, and for any lawful government purpose, the government may monitor, intercept, and search and seize any communication or data transiting or stored on this information system. Any communications or data transiting or stored on this information system may be disclosed or used for any lawful government purpose. Nothing herein consents to the search or seizure of a privately-owned computer or other privately owned communications device, or the contents thereof, that is in the system user home. Opening e-mails from unknown/unconfirmed websites may open the Department''s systems to malware.'
                 }
-                ##### v-254359 security event log max size. stig min is 196608 KB. bumped to 1048576 (1 GB) for parity with ws2016 and ws2019 after the 2026-11-12 scan showed the powerstig default not landing in actual registry. #####
+                # v-254359 security event log max size. stig min is 196608 KB. bumped to 1048576 (1 GB) for parity with ws2016 and ws2019 after the 2026-11-12 scan showed the powerstig default not landing in actual registry.
                 'V-254359' = @{
                     ValueData = '1048576'
                 }
-                ##### v-254448 rename built in guest account. default org value was empty so the rename was skipped. 'DisabledGuest' makes the state obvious. #####
+                # v-254448 rename built in guest account. default org value was empty so the rename was skipped. 'DisabledGuest' makes the state obvious.
                 'V-254448' = @{
                     OptionValue = 'DisabledGuest'
                 }
@@ -86,7 +86,7 @@ Configuration windowsserver2022stig {
         # disa stig — windows defender firewall with advanced security
         # ---------------------------------------------------------------
 
-        ##### applies the windows defender firewall stig via the powerstig WindowsFirewall resource. 38 of 39 rules automated via registry; v-242009 (limit inbound access to authorized management systems) is dscresource=none and requires manual verification. the six log file size orgsettings rules (domain/private/public profiles, both registry paths each) are set to 16384 — the stig-required minimum (>= 16384). no skip rules needed. #####
+        # applies the windows defender firewall stig via the powerstig WindowsFirewall resource. 38 of 39 rules automated via registry; v-242009 (limit inbound access to authorized management systems) is dscresource=none and requires manual verification. the six log file size orgsettings rules (domain/private/public profiles, both registry paths each) are set to 16384 — the stig-required minimum (>= 16384). no skip rules needed.
         WindowsFirewall baselinefirewall {
             StigVersion = '2.2'
             OrgSettings = @{
@@ -109,49 +109,49 @@ Configuration windowsserver2022stig {
         # SACLs configured.
         # ---------------------------------------------------------------
 
-        ##### v-278942 file system failure #####
+        # v-278942 file system failure
         AuditPolicySubcategory audit_filesystem_failure {
             Name      = 'File System'
             AuditFlag = 'Failure'
             Ensure    = 'Present'
         }
 
-        ##### v-278943 file system success #####
+        # v-278943 file system success
         AuditPolicySubcategory audit_filesystem_success {
             Name      = 'File System'
             AuditFlag = 'Success'
             Ensure    = 'Present'
         }
 
-        ##### v-278944 handle manipulation failure #####
+        # v-278944 handle manipulation failure
         AuditPolicySubcategory audit_handle_failure {
             Name      = 'Handle Manipulation'
             AuditFlag = 'Failure'
             Ensure    = 'Present'
         }
 
-        ##### v-278945 handle manipulation success #####
+        # v-278945 handle manipulation success
         AuditPolicySubcategory audit_handle_success {
             Name      = 'Handle Manipulation'
             AuditFlag = 'Success'
             Ensure    = 'Present'
         }
 
-        ##### v-278946 registry failure #####
+        # v-278946 registry failure
         AuditPolicySubcategory audit_registry_failure {
             Name      = 'Registry'
             AuditFlag = 'Failure'
             Ensure    = 'Present'
         }
 
-        ##### v-278947 registry success #####
+        # v-278947 registry success
         AuditPolicySubcategory audit_registry_success {
             Name      = 'Registry'
             AuditFlag = 'Success'
             Ensure    = 'Present'
         }
 
-        ##### dos logon banner caption - replaces dod-locked caption from v-254458 with dos-approved text #####
+        # dos logon banner caption - replaces dod-locked caption from v-254458 with dos-approved text
         Registry doscaptionbanner {
             Key       = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
             ValueName = 'LegalNoticeCaption'
@@ -161,7 +161,7 @@ Configuration windowsserver2022stig {
             Force     = $true
         }
 
-        ##### disable fips algorithm policy — ws2022 stig has no fips rule; this is pure drift protection to prevent gpo/os defaults from re-enabling fips #####
+        # disable fips algorithm policy — ws2022 stig has no fips rule; this is pure drift protection to prevent gpo/os defaults from re-enabling fips
         Registry disablefips {
             Key       = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\FipsAlgorithmPolicy'
             ValueName = 'Enabled'
@@ -175,7 +175,7 @@ Configuration windowsserver2022stig {
         # additional hardening not covered by powerstig
         # ---------------------------------------------------------------
 
-        ##### disable smbv1 — mitigates eternalblue (ms17-010) exploitation #####
+        # disable smbv1 — mitigates eternalblue (ms17-010) exploitation
         Registry disablesmbv1_server {
             Key       = 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'
             ValueName = 'SMB1'
@@ -184,7 +184,7 @@ Configuration windowsserver2022stig {
             Ensure    = 'present'
         }
 
-        ##### disable autorun on all drive types #####
+        # disable autorun on all drive types
         Registry disableautorun {
             Key       = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
             ValueName = 'NoDriveTypeAutoRun'
@@ -193,7 +193,7 @@ Configuration windowsserver2022stig {
             Ensure    = 'present'
         }
 
-        ##### enable tcp/ip netbios helper (lmhosts) - required for nbt short name resolution on non domain hosts. start=2 automatic #####
+        # enable tcp/ip netbios helper (lmhosts) - required for nbt short name resolution on non domain hosts. start=2 automatic
         Registry enablenetbioshelper {
             Key       = 'HKLM:\SYSTEM\CurrentControlSet\Services\lmhosts'
             ValueName = 'Start'
@@ -203,7 +203,7 @@ Configuration windowsserver2022stig {
             Force     = $true
         }
 
-        ##### disable wdigest — prevents cleartext credential caching in lsass #####
+        # disable wdigest — prevents cleartext credential caching in lsass
         Registry disablewdigest {
             Key       = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest'
             ValueName = 'UseLogonCredential'
@@ -212,7 +212,7 @@ Configuration windowsserver2022stig {
             Ensure    = 'present'
         }
 
-        ##### enable lsa protection — marks lsass as a protected process #####
+        # enable lsa protection — marks lsass as a protected process
         Registry enablelsaprotection {
             Key       = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
             ValueName = 'RunAsPPL'
@@ -221,7 +221,7 @@ Configuration windowsserver2022stig {
             Ensure    = 'present'
         }
 
-        ##### disable llmnr — prevents responder-style name poisoning #####
+        # disable llmnr — prevents responder-style name poisoning
         Registry disablellmnr {
             Key       = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'
             ValueName = 'EnableMulticast'
@@ -235,7 +235,7 @@ Configuration windowsserver2022stig {
         # TODO: uncomment once site list url(s) are available
         # ---------------------------------------------------------------
 
-        # ##### enable ie mode in edge — sets integration level to ie mode (1) #####
+        # enable ie mode in edge — sets integration level to ie mode (1)
         # Registry iemode_integrationlevel {
         #     Key       = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
         #     ValueName = 'InternetExplorerIntegrationLevel'
@@ -244,7 +244,7 @@ Configuration windowsserver2022stig {
         #     Ensure    = 'present'
         # }
 
-        # ##### ie mode site list — path or url to enterprise mode site list xml #####
+        # ie mode site list — path or url to enterprise mode site list xml
         # Registry iemode_sitelist {
         #     Key       = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
         #     ValueName = 'InternetExplorerIntegrationSiteList'

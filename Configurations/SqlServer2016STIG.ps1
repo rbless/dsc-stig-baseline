@@ -33,7 +33,7 @@ Configuration sqlserver2016stig {
         # powerstig can write the STIG_AUDIT object there without errors.
         # ---------------------------------------------------------------
 
-        ##### applies the disa stig for sql server 2016 at the instance level via the powerstig SqlServer resource #####
+        # applies the disa stig for sql server 2016 at the instance level via the powerstig SqlServer resource
         SqlServer baselineinstancestig {
             SqlVersion     = '2016'
             SqlRole        = 'Instance'

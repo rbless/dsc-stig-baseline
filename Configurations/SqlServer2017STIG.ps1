@@ -37,7 +37,7 @@ Configuration sqlserver2017stig {
         # powerstig can write the STIG_AUDIT object there without errors.
         # ---------------------------------------------------------------
 
-        ##### sql 2017 uses the 2016 stig benchmark per disa guidance -- no separate 2017 benchmark exists #####
+        # sql 2017 uses the 2016 stig benchmark per disa guidance -- no separate 2017 benchmark exists
         SqlServer baselineinstancestig {
             SqlVersion     = '2016'
             SqlRole        = 'Instance'

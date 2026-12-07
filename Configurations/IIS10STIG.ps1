@@ -31,7 +31,7 @@ Configuration iis10stig {
         # disa stig — iis 10.0 server
         # ---------------------------------------------------------------
 
-        ##### applies server-level iis 10.0 stig controls — covers service configuration, logging, and authentication settings #####
+        # applies server-level iis 10.0 stig controls — covers service configuration, logging, and authentication settings
         IISServer baselineserverstig {
             IisVersion  = '10.0'
             StigVersion = '3.6'
@@ -41,7 +41,7 @@ Configuration iis10stig {
         # disa stig — iis 10.0 site
         # ---------------------------------------------------------------
 
-        ##### applies site-level iis 10.0 stig controls — covers ssl, authentication, and request filtering per-site #####
+        # applies site-level iis 10.0 stig controls — covers ssl, authentication, and request filtering per-site
         IISSite baselinesitestig {
             IisVersion  = '10.0'
             StigVersion = '2.14'

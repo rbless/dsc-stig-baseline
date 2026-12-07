@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.7",
+  "PackageVersion": "1.8.0",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -15,9 +15,16 @@
     "IIS10STIG": "1.0.0",
     "AdobeAcrobatSTIG": "1.0.0",
     "DefenderAVSTIG": "1.0.0",
-    "DotNetFramework40STIG": "1.0.0"
+    "DotNetFramework40STIG": "1.0.0",
+    "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.0",
+      "Date": "2026-12-07",
+      "Author": "Ryan",
+      "Notes": "Phase 7 lands Microsoft Edge STIG via new Configurations\\EdgeSTIG.ps1 wrapping the PowerSTIG Edge composite at StigVersion 2.4. 60 total rules; 54 via RegistryPolicyFile, 1 via Registry, 5 manual-only. First drop: 53 enforced, 2 skipped (V-235719 ProxySettings and V-235726 ManagedSearchEngines, both empty org-value rules). Three manual-only rules documented as audit trail (V-235755 extension allowlist, V-235758 patching lifecycle, V-251694 autoplay allowlist). Two manual-only rules handled directly via parameterized allowlists with placeholder defaults -- V-235722 SmartScreen domain allowlist and V-235753 popup URL allowlist -- EA populates before shipping to prod. V-235761 AuthSchemes=ntlm,negotiate is on the watchlist; flip to skip if Basic auth breakage surfaces. Bootstrap always-adds Edge detection on any WS target. No new modules; GPRegistryPolicyDsc already vendored."
+    },
     {
       "Version": "1.7.7",
       "Date": "2026-12-07",

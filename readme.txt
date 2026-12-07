@@ -15,6 +15,7 @@ applies the appropriate stig configurations. supported targets:
   os:       windows server 2016, 2019, 2022 (member server or domain controller)
   database: sql server 2016, 2017, 2019, 2022
   web:      iis 10.0 (server + site)
+  browser:  microsoft edge
   app:      adobe acrobat pro, adobe acrobat reader dc
 
 scap scanning content (for use with scc) is included in StigContent\ for:
@@ -274,6 +275,50 @@ keep this updated when rules are added or removed. reasoning is documented here 
     status: EA confirmed TCP remoting on one server (2026-12-02); secure=
             true state on that server is not yet verified. follow-up with
             EA / app owner pending.
+
+--- microsoft edge ---
+
+  V-235719  ProxySettings
+    reason: our servers do not use a proxy for Edge. empty org value
+            in the STIG would override any existing setting if written;
+            skipped to avoid clobbering.
+
+  V-235726  ManagedSearchEngines
+    reason: complex list of up to 10 search engines, org-configurable.
+            servers do not use Edge for search. skipped.
+
+  V-235761  AuthSchemes=ntlm,negotiate  (WATCHLIST -- enforcing)
+    reason: enforces NTLM/Negotiate only, blocks Basic and Digest auth.
+            enforced on first drop under the assumption that internal
+            tools and the public app use Negotiate/NTLM. flip to skip
+            and rebuild if Basic auth breakage shows up on any tool
+            reachable from server-side Edge.
+
+  V-235722  SmartScreen domain allowlist  (CONFIGURABLE)
+    manual-only in the STIG; handled via a parameterized Registry block
+    in EdgeSTIG.ps1. default param is placeholder '__PUBLIC_FQDN_PLACEHOLDER__'.
+    EA populates with public app FQDN(s) before shipping to prod.
+    unpopulated state is visible as the placeholder string in the registry.
+
+  V-235753  popup URL allowlist  (CONFIGURABLE)
+    same shape as V-235722. popups blocked by default via V-235725
+    (DefaultPopupsSetting=2); this list carves exceptions for server apps
+    that need popups. default placeholder '__POPUP_URL_PLACEHOLDER__'.
+    EA populates before shipping.
+
+  V-235755  extension allowlist  (MANUAL)
+    manual list of permitted extensions. our fleet does not install
+    browser extensions on server-side Edge; V-235754 ExtensionInstallBlocklist
+    with wildcard '*' blocks all extensions regardless.
+
+  V-235758  Edge must be kept current  (MANUAL)
+    patch management rule. handled by Windows Update / Edge auto-update
+    lifecycle, no DSC enforcement available.
+
+  V-251694  autoplay URL allowlist  (MANUAL)
+    manual list of URL patterns allowed to autoplay media. autoplay
+    blocked by default via V-235741 (AutoplayAllowed=0); any allowlist
+    entries would be EA-driven, unused on server fleet today.
 
 
 ********* landmines and known behavior *********
@@ -833,3 +878,19 @@ v1.7.7
       the folder has no .p7b files. Readme step 1a added covering the
       operator workflow for sourcing bundles from the disa cyber exchange
       pke page.
+
+v1.8.0
+    - Phase 7 lands Microsoft Edge STIG. new Configurations\EdgeSTIG.ps1
+      wraps the PowerSTIG Edge composite at StigVersion 2.4. 60 total
+      rules in the STIG: 54 RegistryPolicyFile, 1 Registry, 5 manual.
+    - first drop: 53 enforced, 2 skipped (V-235719 ProxySettings,
+      V-235726 ManagedSearchEngines -- both empty org-value rules).
+      V-235761 AuthSchemes watchlist for Basic auth breakage.
+    - two manual-only rules handled via parameterized allowlists in
+      EdgeSTIG.ps1 with placeholder defaults -- V-235722 SmartScreen
+      domain allowlist and V-235753 popup URL allowlist. EA populates
+      before shipping to prod. remaining 3 manual-only rules documented
+      in active skip rules section as audit trail.
+    - Bootstrap.ps1 adds Edge to detection and configmap. always-compile
+      on any WS target, same pattern as DefenderAV / DotNetFramework40.
+      no new modules -- GPRegistryPolicyDsc already vendored.

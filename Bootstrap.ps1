@@ -115,6 +115,12 @@ function Get-StigTargets {
         $detected.Add('DotNetFramework40')
     }
 
+    # edge ships with every supported windows server (WS2019/WS2022 bundled, WS2016 via normal updates).
+    # same always-add pattern as DefenderAV / DotNetFramework40 so the stig compiles alongside the os.
+    if ($detected | Where-Object { $_ -match '^WS' }) {
+        $detected.Add('Edge')
+    }
+
     # sql server -- enumerate Instance Names\SQL registry values, which list actual engine instances.
     # each value name is the instance name (MSSQLSERVER for default, or a named instance like SQLEXPRESS).
     # each value data is MSSQLXX.INSTANCENAME where XX encodes the sql major version
@@ -226,6 +232,7 @@ $configmap = [ordered]@{
     'AdobeAcrobat' = @{ Script = 'Configurations\AdobeAcrobatSTIG.ps1';       Function = 'adobeacrobatstig'       }
     'DefenderAV'        = @{ Script = 'Configurations\DefenderAVSTIG.ps1';         Function = 'defenderavstig'         }
     'DotNetFramework40' = @{ Script = 'Configurations\DotNetFramework40STIG.ps1';  Function = 'dotnetframework40stig'  }
+    'Edge'              = @{ Script = 'Configurations\EdgeSTIG.ps1';               Function = 'edgestig'               }
 }
 
 # ---------------------------------------------------------------------------

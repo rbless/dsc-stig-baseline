@@ -40,7 +40,13 @@ Configuration windowsserver2022stig {
         'V-254435',  # deny access to this computer from the network - default includes local account, blocks rdp on standalone vms
         'V-254281',  # windows time service - no external ntp reachable in gapped environment
         'V-254459',  # smart card removal lock - smart cards not used in avd, local logon only
-        'V-254458'   # logon banner caption - dod-only values not applicable, replaced with dos caption via registry resource below
+        'V-254458',  # logon banner caption - dod-only values not applicable, replaced with dos caption via registry resource below
+        'V-254442.a',  # dod root ca 3 -- imported by Bootstrap step 1b from Certs\*.p7b
+        'V-254442.b',  # dod root ca 4 -- imported by Bootstrap step 1b
+        'V-254442.c',  # dod root ca 5 -- imported by Bootstrap step 1b
+        'V-254442.d',  # dod root ca 6 -- imported by Bootstrap step 1b
+        'V-254443',    # dod interoperability cross cert -- imported to Disallowed by Bootstrap step 1b
+        'V-254444'     # dod cceb interoperability cross cert -- imported to Disallowed by Bootstrap step 1b
     )
     if ($hassql) { $skiprules += @('V-254254.a','V-254254.b','V-254254.c') }
 

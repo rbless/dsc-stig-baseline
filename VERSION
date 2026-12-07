@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.7.6",
+  "PackageVersion": "1.7.7",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -18,6 +18,12 @@
     "DotNetFramework40STIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.7.7",
+      "Date": "2026-12-07",
+      "Author": "Ryan",
+      "Notes": "Phase 6 lands dod cert import. New Bootstrap step 1b parses .p7b bundles from Certs\\ and imports certs into the local machine cert stores before lcm configures -- self signed dod roots to Cert:\\LocalMachine\\Root, cross certs issued by Interop/CCEB roots to Cert:\\LocalMachine\\Disallowed. Routing is by cert content not filename so disa bundle renames do not break the step. Non fatal throughout; missing Certs\\ or bad .p7b warns and keeps going. Added V-225021/22/23 (ws2016), V-205648/49/50 (ws2019), V-254442/43/44 (ws2022) to each config SkipRule since powerstig models these via CertificateDsc but cannot satisfy them on its own (no cert path passes through the composite). Build-Package.ps1 ships Certs\\ in the zip and fails the build if the folder has no .p7b files. Readme step 1a added covering operator workflow for sourcing bundles from the disa cyber exchange pke page."
+    },
     {
       "Version": "1.7.6",
       "Date": "2026-12-04",

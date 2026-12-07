@@ -320,6 +320,81 @@ try {
     }
 
     # -----------------------------------------------------------------------
+    # step 1b: import dod certificate bundles
+    # -----------------------------------------------------------------------
+    # powerstig models the dod root ca and cross cert rules via CertificateDsc but
+    # cannot satisfy them on its own (the resource needs cert files on disk and no
+    # path is passed through the composite). we import the certs directly from .p7b
+    # bundles shipped in Certs\ into the local machine cert stores before lcm runs,
+    # then skip the corresponding rules in the ws configs. routing is by cert content
+    # not filename so disa bundle renames do not break the step: self-signed dod roots
+    # -> Root store, cross certs issued by interop/cceb roots -> Disallowed store.
+    # covered rules: V-225021/22/23 (ws2016), V-205648/49/50 (ws2019),
+    # V-254442/43/44 (ws2022). non-fatal throughout -- a missing Certs\ folder or a
+    # bad .p7b should not abort bootstrap; scap will flag any gap at scan time.
+    Write-Log "--- step 1b: importing dod certificate bundles ---"
+
+    $certssrc = Join-Path $dscroot 'Certs'
+    if (-not (Test-Path $certssrc)) {
+        Write-Log "Certs folder not found at $certssrc -- dod cert rules will fail scap" 'warn'
+    } else {
+        $p7bfiles = @(Get-ChildItem -Path $certssrc -Filter '*.p7b' -File -ErrorAction SilentlyContinue)
+        if ($p7bfiles.Count -eq 0) {
+            Write-Log "no .p7b files in $certssrc -- dod cert rules will fail scap" 'warn'
+        }
+
+        $rootadds       = 0
+        $disallowedadds = 0
+        $skipped        = 0
+
+        foreach ($p7b in $p7bfiles) {
+            try {
+                # X509Certificate2Collection.Import parses a .p7b (pkcs7 signed data)
+                # into a collection of X509Certificate2 instances
+                $collection = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2Collection
+                $collection.Import($p7b.FullName)
+                Write-Log "loaded $($p7b.Name): $($collection.Count) certs"
+            } catch {
+                Write-Log "failed to load $($p7b.Name) (non-fatal): $($_ -replace '[\r\n]+',' ')" 'warn'
+                continue
+            }
+
+            foreach ($cert in $collection) {
+                # routing by issuer: cross certs issued by interop/cceb roots go to Disallowed.
+                # self-signed dod root cas (Issuer == Subject, CN=DoD Root CA N) go to Root.
+                # anything else is logged and skipped so unexpected bundle contents are visible.
+                $storename = $null
+                if ($cert.Issuer -match 'CN=(DoD Interoperability|US DoD CCEB Interoperability) Root CA') {
+                    $storename = 'Disallowed'
+                } elseif ($cert.Subject -match 'CN=DoD Root CA \d' -and $cert.Issuer -eq $cert.Subject) {
+                    $storename = 'Root'
+                } else {
+                    Write-Log "skipped cert: subject=$($cert.Subject), thumbprint=$($cert.Thumbprint)" 'warn'
+                    $skipped++
+                    continue
+                }
+
+                try {
+                    # X509Store.Add is idempotent -- adding a cert that is already
+                    # present is a no-op, so re-running bootstrap does not duplicate
+                    $store = New-Object System.Security.Cryptography.X509Certificates.X509Store($storename, 'LocalMachine')
+                    $store.Open('ReadWrite')
+                    $store.Add($cert)
+                    $store.Close()
+
+                    if ($storename -eq 'Root') { $rootadds++ } else { $disallowedadds++ }
+                    $cn = ($cert.Subject -replace ',.*$','')
+                    Write-Log "imported $cn -> $storename (thumbprint $($cert.Thumbprint))"
+                } catch {
+                    Write-Log "failed to add cert to $storename store (non-fatal): $($_ -replace '[\r\n]+',' ')" 'warn'
+                }
+            }
+        }
+
+        Write-Log "cert import complete: Root=+$rootadds, Disallowed=+$disallowedadds, skipped=$skipped"
+    }
+
+    # -----------------------------------------------------------------------
     # step 2: configure lcm
     # -----------------------------------------------------------------------
     Write-Log "--- step 2: configuring local configuration manager ---"

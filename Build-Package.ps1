@@ -267,6 +267,27 @@ Copy-Item -Path $stigcontentsrc -Destination $dscstage -Recurse -Force
 Write-OK "StigContent\"
 
 # ---------------------------------------------------------------------------
+# step 7a: copy dod certificate bundles
+# ---------------------------------------------------------------------------
+Write-Step "copying DoD certificate bundles"
+
+##### Certs\ holds the disa pki .p7b bundles that bootstrap step 1b imports into
+##### the target's local cert stores. target vms have no internet so these must ship
+##### in-package. fail the build if the folder is empty rather than ship a non-functional
+##### phase 6 zip -- scap would keep flagging the dod cert rules and operator would not
+##### notice until a scan. #####
+$certssrc = Join-Path $sourceroot 'Certs'
+if (-not (Test-Path $certssrc)) { Write-Fail "Certs folder not found at $certssrc" }
+
+$p7bfiles = @(Get-ChildItem -Path $certssrc -Filter '*.p7b' -File -ErrorAction SilentlyContinue)
+if ($p7bfiles.Count -eq 0) {
+    Write-Fail "no .p7b files found in $certssrc -- drop the DISA PKE bundles in before building"
+}
+
+Copy-Item -Path $certssrc -Destination $dscstage -Recurse -Force
+foreach ($p7b in $p7bfiles) { Write-OK "Certs\$($p7b.Name)" }
+
+# ---------------------------------------------------------------------------
 # step 8: build zip
 # ---------------------------------------------------------------------------
 Write-Step "building zip"

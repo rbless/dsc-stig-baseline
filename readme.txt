@@ -37,6 +37,21 @@ step 1
       downloads all required dsc modules from psgallery to .\VendorOutput\Modules\.
       only needed once, or when updating module versions.
 
+step 1a
+    - drop dod certificate bundles into Certs\ (internet connected machine,
+      refresh as cross certs expire)
+      download three .p7b files from the disa cyber exchange pke page
+      (search 'pki pke tools' then 'trust store files'):
+      - dod root certs bundle
+      - dod interoperability root ca cross cert bundle
+      - dod cceb interoperability root ca cross cert bundle
+      drop all three into Certs\. filenames do not matter -- bootstrap
+      inspects each cert subject and routes roots to Cert:\LocalMachine\Root
+      and cross certs to Cert:\LocalMachine\Disallowed.
+      disa posts new bundles every few months as cross certs expire;
+      refresh by replacing the .p7b files and rebuilding the zip.
+      build-package.ps1 fails the build if Certs\ has no .p7b files.
+
 step 2
     - provision your target vm
       spin up your windows server vm (azure, vsphere, bare metal, etc.)
@@ -135,6 +150,20 @@ keep this updated when rules are added or removed. reasoning is documented here 
   V-205672 / V-254435  (ws2019 / ws2022 only) deny access to this computer from the network
     reason: the default membership of this right includes local accounts. on standalone
             vms this blocks rdp. skipped to preserve management access.
+
+  V-225021.a/b/c/d / V-205648.a/b/c/d / V-254442.a/b/c/d  dod root ca 3/4/5/6
+  V-225022 / V-205649 / V-254443                          dod interoperability cross cert
+  V-225023 / V-205650.a/b / V-254444                      dod cceb interoperability cross cert
+    reason: bootstrap step 1b imports the dod certs directly from the .p7b
+            bundles in Certs\ into the local machine cert stores before lcm
+            runs -- self signed dod roots to Cert:\LocalMachine\Root, cross
+            certs issued by Interop/CCEB roots to Cert:\LocalMachine\Disallowed.
+            powerstig models these via CertificateDsc but has no path for the
+            cert files so cannot satisfy them on its own. routing is by cert
+            content not filename so disa bundle renames do not break import.
+            scap checks for specific thumbprints in the right stores; satisfied
+            by the import. refresh by replacing .p7b files in Certs\ and
+            rebuilding the zip.
 
 --- sql server 2016 / 2017 ---
 
@@ -786,3 +815,21 @@ v1.7.6
     - added Registry write for SystemDefaultTlsVersions on both paths.
       SCAP reads it, PowerSTIG does not. locks it against drift.
     - phase 3 automatable side is done.
+
+v1.7.7
+    - Phase 6 lands dod cert import. Bootstrap step 1b parses .p7b
+      bundles from Certs\ and imports certs into the local machine cert
+      stores before lcm configures -- self signed dod roots to
+      Cert:\LocalMachine\Root, cross certs issued by Interop/CCEB roots
+      to Cert:\LocalMachine\Disallowed. Routing is by cert content not
+      filename so disa bundle renames do not break the step. Non fatal
+      throughout; missing Certs\ or bad .p7b warns and keeps going.
+    - Covered rules added to skip list across all three OS configs:
+      V-225021/22/23 (ws2016), V-205648/49/50 (ws2019), V-254442/43/44
+      (ws2022). PowerSTIG models these via CertificateDsc but cannot
+      satisfy them on its own (no cert path passes through the composite),
+      so we handle them directly.
+    - Build-Package.ps1 ships Certs\ in the zip and fails the build if
+      the folder has no .p7b files. Readme step 1a added covering the
+      operator workflow for sourcing bundles from the disa cyber exchange
+      pke page.

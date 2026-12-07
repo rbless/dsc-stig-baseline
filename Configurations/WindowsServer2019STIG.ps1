@@ -41,7 +41,14 @@ Configuration windowsserver2019stig {
         'V-205800',  # windows time service - no external ntp reachable in gapped environment
         'V-205912',  # smart card removal lock - smart cards not used in avd, local logon only
         'V-205842',  # fips algorithm policy - not required in this environment
-        'V-205632'   # logon banner caption - dod-only values not applicable, replaced with dos caption via registry resource below
+        'V-205632',  # logon banner caption - dod-only values not applicable, replaced with dos caption via registry resource below
+        'V-205648.a',  # dod root ca 3 -- imported by Bootstrap step 1b from Certs\*.p7b
+        'V-205648.b',  # dod root ca 4 -- imported by Bootstrap step 1b
+        'V-205648.c',  # dod root ca 5 -- imported by Bootstrap step 1b
+        'V-205648.d',  # dod root ca 6 -- imported by Bootstrap step 1b
+        'V-205649',    # dod interoperability cross cert -- imported to Disallowed by Bootstrap step 1b
+        'V-205650.a',  # dod cceb interoperability cross cert -- imported to Disallowed by Bootstrap step 1b
+        'V-205650.b'   # dod cceb interoperability cross cert -- imported to Disallowed by Bootstrap step 1b
     )
     if ($hassql) { $skiprules += @('V-205737.a','V-205737.b','V-205737.c') }
 

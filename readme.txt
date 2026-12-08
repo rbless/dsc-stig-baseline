@@ -184,6 +184,13 @@ keep this updated when rules are added or removed. reasoning is documented here 
             management is handled outside dsc. re-enable manually if needed:
             ALTER LOGIN [sa] ENABLE (or the renamed equivalent) from any active sysadmin.
 
+  V-213912  database master key (DMK) not encrypted by service master key
+    reason: database stig rule -- not covered by any dsc config (instance stig only).
+            will show as an open finding on scap scans. ea was asked whether any
+            application code explicitly opens the dmk with a typed password before
+            remediation script was sent. no response received. untreated pending ea reply.
+            cyber to track as open finding; ea to POAM or confirm safe to remediate.
+
   V-213958  clr enabled -- SqlServerConfiguration sp_configure 'clr enabled', 0
     reason: SqlServerConfiguration reasserts 'clr enabled' to 0 every 15 minutes
             via the lcm applyandautocorrect pass. app owner requires clr assemblies
@@ -878,6 +885,13 @@ v1.7.7
       the folder has no .p7b files. Readme step 1a added covering the
       operator workflow for sourcing bundles from the disa cyber exchange
       pke page.
+
+v1.8.1
+    - readme only. noted V-213912 (sql db stig -- dmk not encrypted by smk)
+      as open finding in active skip rules section. not covered by dsc (instance
+      stig only). ea asked whether apps open the dmk with a typed password before
+      remediation script was sent. no response. untreated pending ea reply.
+      cyber to track; ea to poam or confirm safe to remediate.
 
 v1.8.0
     - Phase 7 lands Microsoft Edge STIG. new Configurations\EdgeSTIG.ps1

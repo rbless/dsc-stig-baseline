@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.8.0",
+  "PackageVersion": "1.8.1",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -19,6 +19,12 @@
     "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.1",
+      "Date": "2026-12-08",
+      "Author": "Ryan",
+      "Notes": "readme only. added V-213912 (sql database stig -- dmk not encrypted by smk) to active skip rules section. rule is not covered by any dsc config (instance stig only). shows as open finding on scap. ea was asked whether apps explicitly open the dmk with a typed password before remediation script was sent. no response received. untreated pending ea reply. cyber to track; ea to poam or confirm safe to remediate."
+    },
     {
       "Version": "1.8.0",
       "Date": "2026-12-07",

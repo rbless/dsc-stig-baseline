@@ -927,3 +927,15 @@ v1.8.2
     - readme ongoing use section updated to reference it. also fixed changelog
       ordering -- v1.8.1 and v1.8.0 were swapped after the mobile commit,
       corrected to ascending.
+
+v1.8.3
+    - hotfix. Bootstrap.ps1 referenced $detected at the compile-loop scope
+      when computing HasSQL for WS configs. that variable is local to
+      Get-StigTargets and only exists inside the function. under
+      Set-StrictMode -Version Latest every fresh bootstrap against a WS
+      target threw "the variable $detected cannot be retrieved because
+      it has not been set". renamed to $targets (the actual return value).
+    - bug present since v1.6.12 when the V-205737/V-224835/V-254254 skip
+      logic was added. silent until today -- fleet has been running
+      earlier-bootstrapped MOFs via lcm consistency; no one had rerun
+      Bootstrap from scratch on a WS host.

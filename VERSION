@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.8.2",
+  "PackageVersion": "1.8.3",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -19,6 +19,12 @@
     "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.3",
+      "Date": "2026-12-10",
+      "Author": "Ryan",
+      "Notes": "hotfix. Bootstrap.ps1 line 491 referenced $detected -- that variable is local to Get-StigTargets and does not exist at the compile-loop scope. under Set-StrictMode -Version Latest every fresh bootstrap against a WS target threw 'the variable $detected cannot be retrieved because it has not been set' at the first WS mof compile. renamed to $targets (the actual return value of Get-StigTargets). bug has been present since v1.6.12 (2026-10) when the HasSQL skip-rule knob was added for V-205737/V-224835/V-254254; silent until today because no one had rerun Bootstrap from scratch on a WS host -- fleet has been running on earlier-bootstrapped MOFs via lcm consistency only."
+    },
     {
       "Version": "1.8.2",
       "Date": "2026-12-10",

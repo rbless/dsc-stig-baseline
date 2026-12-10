@@ -94,7 +94,11 @@ function Get-StigTargets {
     # windows server stig applies. domainrole 4/5 = domain controller, 2/3 = member server
     $osinfo   = Get-WmiObject -Class Win32_OperatingSystem -ErrorAction SilentlyContinue
     $sysinfo  = Get-WmiObject -Class Win32_ComputerSystem  -ErrorAction SilentlyContinue
-    $osrole   = if ($sysinfo.DomainRole -ge 4) { 'dc' } else { 'ms' }
+    # wmi can return $null if the repo is broken. under strictmode latest a property read on
+    # $null throws an obscure 'property cannot be found' -- null-guard here so the actual
+    # cause (wmi unavailable) surfaces as a clean warning instead.
+    if (-not $osinfo) { throw "Win32_OperatingSystem query returned null -- wmi repo may be broken, cannot detect os" }
+    $osrole = if ($sysinfo -and $sysinfo.DomainRole -ge 4) { 'dc' } else { 'ms' }
 
     # match caption against known windows server release strings -- update the list as new stig benchmarks become available
     switch -Wildcard ($osinfo.Caption) {

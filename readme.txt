@@ -939,3 +939,17 @@ v1.8.3
       logic was added. silent until today -- fleet has been running
       earlier-bootstrapped MOFs via lcm consistency; no one had rerun
       Bootstrap from scratch on a WS host.
+
+v1.8.4
+    - defensive readthrough after v1.8.3. Bootstrap.ps1 Get-StigTargets
+      called Get-WmiObject with -ErrorAction SilentlyContinue then read
+      $osinfo.Caption and $sysinfo.DomainRole without null-guards. a
+      broken wmi repo would surface as "property cannot be found on this
+      object" under StrictMode. added a null-guard that throws a readable
+      "wmi repo may be broken" message, and -and-guards the DomainRole read.
+    - Remove.ps1 scheduled-task sweep regex was ^(PowerSTIG_|DSC-STIG_)
+      which misses DSC-ApplyOnBoot, the root-level task Bootstrap step 5
+      registers for startup re-apply. broadened to ^(PowerSTIG_|DSC-) so
+      the helper actually cleans up what bootstrap plants. updated the
+      shipping comment -- v1.8.2's "this baseline does not register
+      scheduled tasks today" was wrong.

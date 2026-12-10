@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.8.3",
+  "PackageVersion": "1.8.4",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -19,6 +19,12 @@
     "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.4",
+      "Date": "2026-12-10",
+      "Author": "Ryan",
+      "Notes": "defensive readthrough after v1.8.3 hotfix. Two findings: (1) Bootstrap.ps1 Get-StigTargets called Get-WmiObject with -ErrorAction SilentlyContinue then read $osinfo.Caption and $sysinfo.DomainRole without null-guards. Under StrictMode Latest a broken wmi repo would surface as 'property cannot be found on this object' instead of a clean 'wmi query failed'. Added explicit null-guard that throws a readable message when Win32_OperatingSystem returns null, and -and-guards the DomainRole access. (2) Remove.ps1 (shipped in v1.8.2) scheduled-task sweep regex was ^(PowerSTIG_|DSC-STIG_) which does NOT match DSC-ApplyOnBoot -- the root-level task Bootstrap step 5 registers for startup re-apply. Broadened regex to ^(PowerSTIG_|DSC-) so DSC-ApplyOnBoot and future DSC-prefixed tasks get cleaned up. Updated the comment to reflect that bootstrap does register a task, contradicting the v1.8.2 shipping comment that claimed otherwise."
+    },
     {
       "Version": "1.8.3",
       "Date": "2026-12-10",

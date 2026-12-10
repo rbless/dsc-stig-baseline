@@ -90,14 +90,17 @@ try {
     }
 
     # ---- step 2: unregister lingering dsc scheduled tasks
-    # this baseline does not register scheduled tasks today, but older forks and hand-rolled
-    # remediation scripts sometimes leave Consistency / DSCRestartBootTask or vendor-named
-    # tasks behind. match conservatively -- only the DSC task folder plus names prefixed
-    # PowerSTIG_ or DSC-STIG_.
+    # bootstrap step 5 registers DSC-ApplyOnBoot at the root for startup reapply. older forks
+    # and hand-rolled remediation scripts sometimes leave vendor-named tasks behind too.
+    # sweep covers:
+    #   - everything under \Microsoft\Windows\Desired State Configuration\ (Consistency,
+    #     DSCRestartBootTask -- microsoft-owned, should not persist across a clean install)
+    #   - any root-level task starting with DSC- (DSC-ApplyOnBoot, DSC-STIG_*, etc.)
+    #   - any root-level task starting with PowerSTIG_
     Write-Log "--- step 2: scanning for lingering dsc scheduled tasks ---"
     $tasks = @()
     $tasks += Get-ScheduledTask -TaskPath '\Microsoft\Windows\Desired State Configuration\*' -ErrorAction SilentlyContinue
-    $tasks += Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match '^(PowerSTIG_|DSC-STIG_)' }
+    $tasks += Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match '^(PowerSTIG_|DSC-)' }
     if ($tasks) {
         foreach ($t in $tasks) {
             try {

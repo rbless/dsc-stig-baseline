@@ -200,6 +200,7 @@ $filestocopy = @(
     @{ src = 'Bootstrap.ps1';  dst = '' }
     @{ src = 'Apply.ps1';      dst = '' }
     @{ src = 'DriftTest.ps1';  dst = '' }
+    @{ src = 'Remove.ps1';     dst = '' }
     @{ src = 'readme.txt';     dst = '' }
 )
 

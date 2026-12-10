@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.8.4",
+  "PackageVersion": "1.8.5",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -19,6 +19,12 @@
     "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.5",
+      "Date": "2026-12-10",
+      "Author": "Ryan",
+      "Notes": "packaging fix. Build-Package.ps1 $filestocopy was missing Remove.ps1 -- the new helper shipped as a tracked repo file in v1.8.2 but the build script was not updated to copy it into staging, so any zip built from v1.8.2 onward would silently leave Remove.ps1 out of the deployed package. Added the entry. No code change to shipped artifacts; discovered during pre-build review of the v1.8.4 audit pass."
+    },
     {
       "Version": "1.8.4",
       "Date": "2026-12-10",

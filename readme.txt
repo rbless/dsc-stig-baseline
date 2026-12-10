@@ -953,3 +953,9 @@ v1.8.4
       the helper actually cleans up what bootstrap plants. updated the
       shipping comment -- v1.8.2's "this baseline does not register
       scheduled tasks today" was wrong.
+
+v1.8.5
+    - packaging fix. Build-Package.ps1 $filestocopy was missing Remove.ps1
+      so the v1.8.2 helper would not have shipped in the zip. caught
+      during pre-build review of the v1.8.4 audit pass. no change to
+      Remove.ps1 itself; just adding it to the staging copy list.

@@ -101,6 +101,11 @@ ongoing use
 - use DriftTest.ps1 -AutoRemediate $true to invoke Apply.ps1 on drift detection
 - when updating to a new package version, bootstrap archives the previous install
   to C:\DSC\History\ before overwriting
+- for a fresh reinstall (lcm reset or recovery from a botched prior install),
+  run Remove.ps1 before extracting the new zip. clears lcm mof stages
+  (current/pending/previous), sweeps lingering dsc scheduled tasks, and archives
+  C:\DSC to C:\DSC.old-<timestamp>. does not undo enforced os state -- dsc is
+  declarative so the next apply reconverges.
 
 adding new stig targets
 -----------------------
@@ -886,13 +891,6 @@ v1.7.7
       operator workflow for sourcing bundles from the disa cyber exchange
       pke page.
 
-v1.8.1
-    - readme only. noted V-213912 (sql db stig -- dmk not encrypted by smk)
-      as open finding in active skip rules section. not covered by dsc (instance
-      stig only). ea asked whether apps open the dmk with a typed password before
-      remediation script was sent. no response. untreated pending ea reply.
-      cyber to track; ea to poam or confirm safe to remediate.
-
 v1.8.0
     - Phase 7 lands Microsoft Edge STIG. new Configurations\EdgeSTIG.ps1
       wraps the PowerSTIG Edge composite at StigVersion 2.4. 60 total
@@ -908,3 +906,24 @@ v1.8.0
     - Bootstrap.ps1 adds Edge to detection and configmap. always-compile
       on any WS target, same pattern as DefenderAV / DotNetFramework40.
       no new modules -- GPRegistryPolicyDsc already vendored.
+
+v1.8.1
+    - readme only. noted V-213912 (sql db stig -- dmk not encrypted by smk)
+      as open finding in active skip rules section. not covered by dsc (instance
+      stig only). ea asked whether apps open the dmk with a typed password before
+      remediation script was sent. no response. untreated pending ea reply.
+      cyber to track; ea to poam or confirm safe to remediate.
+
+v1.8.2
+    - new operator helper Remove.ps1 for clean reinstalls. clears lcm mof
+      stages (current/pending/previous), sweeps dsc scheduled tasks under
+      \Microsoft\Windows\Desired State Configuration\ plus any task named
+      PowerSTIG_* or DSC-STIG_*, and archives C:\DSC to C:\DSC.old-<timestamp>
+      (or deletes outright with -Keep $false). log writes to C:\Windows\Temp\
+      so it survives the rename.
+    - does not undo enforced os state -- dsc is declarative so the next apply
+      reconverges. complements bootstrap's in-place History\ archive; use
+      Remove.ps1 for full lcm reset or recovery from a botched prior install.
+    - readme ongoing use section updated to reference it. also fixed changelog
+      ordering -- v1.8.1 and v1.8.0 were swapped after the mobile commit,
+      corrected to ascending.

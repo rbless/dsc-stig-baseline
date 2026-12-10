@@ -1,5 +1,5 @@
 {
-  "PackageVersion": "1.8.1",
+  "PackageVersion": "1.8.2",
   "StigVersion": "2.10",
   "OsTarget": "Windows Server 2016",
   "PowerSTIGVersion": "4.29.0",
@@ -19,6 +19,12 @@
     "EdgeSTIG": "1.0.0"
   },
   "ChangeLog": [
+    {
+      "Version": "1.8.2",
+      "Date": "2026-12-10",
+      "Author": "Ryan",
+      "Notes": "new operator helper Remove.ps1 for clean reinstalls. clears lcm mof stages (current/pending/previous), sweeps lingering dsc scheduled tasks under \\Microsoft\\Windows\\Desired State Configuration\\ plus any task named PowerSTIG_* or DSC-STIG_*, and archives C:\\DSC to C:\\DSC.old-<timestamp> (or deletes outright with -Keep $false). Log writes to C:\\Windows\\Temp\\ so it survives the folder rename. Does not undo enforced os state -- dsc is declarative so the next apply reconverges. Complements bootstrap's in-place History\\ archive; Remove.ps1 is the full lcm reset / botched install recovery path. Readme ongoing use section updated to reference it. Also fixed readme changelog ordering -- v1.8.1 and v1.8.0 were swapped after the mobile commit; corrected to ascending."
+    },
     {
       "Version": "1.8.1",
       "Date": "2026-12-08",
